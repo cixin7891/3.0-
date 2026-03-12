@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小鑫端口3.0</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #082818 0%, #0c3a22 50%, #082818 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(100, 255, 150, 0.4);
+            border-radius: 50%;
+            animation: move 14s linear infinite;
+        }
+        @keyframes move {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.7;
+            }
+            90% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translate(100vw, 100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        .card {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(8, 40, 24, 0.65);
+            border-radius: 16px;
+            padding: 30px 20px;
+            box-shadow: 0 0 30px rgba(100, 255, 150, 0.3);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(8px);
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .logo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: rgba(17, 17, 17, 0.6);
+            margin: 0 auto 20px;
+            overflow: hidden;
+            border: 2px solid #2ecc71;
+            box-shadow: 0 0 20px rgba(46, 204, 113, 0.5);
+        }
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .port-name {
+            font-size: 28px;
+            color: #2ecc71;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .status-tip {
+            font-size: 16px;
+            color: #2ecc71;
+            margin-bottom: 30px;
+        }
+        .info-list {
+            margin-bottom: 25px;
+        }
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(46, 204, 113, 0.2);
+        }
+        .info-label {
+            color: #2ecc71;
+            font-size: 18px;
+        }
+        .info-value {
+            color: #2ecc71;
+            font-size: 18px;
+        }
+        .info-value.active {
+            color: #00c853;
+        }
+        .info-value.inactive {
+            color: #f87171;
+        }
+        .node-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(46, 204, 113, 0.2);
+            margin-bottom: 15px;
+        }
+        .node-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .node-icon {
+            color: #2ecc71;
+            font-size: 20px;
+        }
+        .node-text {
+            color: #fff;
+            font-size: 16px;
+            text-align: left;
+            line-height: 1.4;
+        }
+        .node-ping {
+            color: #00c853;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .node-arrow {
+            color: #2ecc71;
+            font-size: 16px;
+        }
+        .latency {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            margin-bottom: 25px;
+        }
+        .latency-label {
+            color: #fff;
+            font-size: 16px;
+        }
+        .latency-value {
+            color: #00c853;
+            font-size: 16px;
+            font-weight: bold;
+            transition: color 0.2s ease;
+        }
+        .tg-channel {
+            color: #fff;
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+        .tg-link {
+            color: #2ecc71;
+            text-decoration: none;
+        }
+        .connect-btn {
+            width: 100%;
+            padding: 15px;
+            border-radius: 8px;
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+            color: #fff;
+            font-size: 20px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            margin-bottom: 25px;
+            transition: all 0.2s;
+        }
+        .connect-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 15px rgba(46, 204, 113, 0.6);
+        }
+        .copyright {
+            color: rgba(150, 255, 180, 0.8);
+            font-size: 14px;
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.85);
+            color: #00c853;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            z-index: 999;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 15px rgba(0, 200, 83, 0.5);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+        /* 延迟校验拦截层样式 */
+        #blockScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(8, 40, 24, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            padding: 20px;
+            text-align: center;
+            transition: opacity 0.3s ease;
+        }
+        #blockScreen .icon {
+            font-size: 60px;
+            color: #2ecc71;
+            margin-bottom: 20px;
+        }
+        #blockScreen h2 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: #2ecc71;
+        }
+        #blockScreen p {
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            max-width: 350px;
+        }
+        #blockScreen .latency-detect {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #2ecc71;
+        }
+        #blockScreen .latency-detect span {
+            color: #00c853;
+            font-weight: bold;
+        }
+    </style>
+    <!-- 播放器依赖的jQuery -->
+    <script src="https://cdn.bootcdn.net/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+</head>
+<body>
+    <!-- 延迟校验拦截层 -->
+    <div id="blockScreen">
+        <div class="icon">🔒</div>
+        <h2>网络准入安全校验</h2>
+        <p>当前网络延迟需<strong style="color:#00c853">开启端口</strong>才能验证成功</p>
+        <div class="latency-detect">实时延迟：<span id="detectLatency">检测中...</span></div>
+        <div class="latency-detect">检测进度：<span id="detectStep">第1次检测中</span></div>
+    </div>
+    <div id="particles"></div>
+    <div class="card">
+        <div class="logo">
+            <img src="http://tiebapic.baidu.com/tieba/pic/item/b21c8701a18b87d6975c8102410828381f30fd95.jpg?tbpicau=2026-03-10-05_ea29d00532a645fddaf436f24a2d160a" alt="头像">
+        </div>
+        <div class="port-name">小鑫端口3.0</div>
+        <div class="status-tip">服务器保持稳定连接中...</div>
+        <div class="info-list">
+            <div class="info-item">
+                <div class="info-label">端口名称</div>
+                <div class="info-value">小鑫端口</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">支持项目</div>
+                <div class="info-value">直装 注入 内核 美化</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">连接时间</div>
+                <div class="info-value" id="connectTime">2025-07-29 20:00:32</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">状态</div>
+                <div class="info-value" id="statusText">活跃</div>
+            </div>
+        </div>
+        <div class="node-info">
+            <div class="node-left">
+                <div class="node-icon" id="vpnIcon">!</div>
+                <div class="node-text" id="nodeText">
+                    正在获取IP信息...
+                </div>
+            </div>
+            <div class="node-ping" id="nodePing">18ms</div>
+            <div class="node-arrow">▼</div>
+        </div>
+        <div class="latency">
+            <div class="latency-label">实时延迟:</div>
+            <div class="latency-value" id="realLatency">18ms</div>
+        </div>
+        <div class="tg-channel">
+            官方TG频道: <a href="#" class="tg-link">@XXDKYC</a> | <a href="#" class="tg-link">@XXDKYC</a>
+        </div>
+        <button class="connect-btn" id="connectBtn">连接服务器</button>
+        <div class="copyright">© 2026 小鑫端口3.0 保留所有权利</div>
+    </div>
+    <div class="toast" id="toast">连接成功</div>
+    <script>
+        // ========== 核心配置 ==========
+        const MIN_LATENCY = 358; // 最小允许延迟
+        let isVerified = false;
+        let detectCount = 0;
+        let realtimeInterval = null; // 实时监测定时器
+        let ipInfoInterval = null; // IP信息更新定时器
+
+        // ========== 延迟检测函数（适配VPN） ==========
+        function testLatency() {
+            return new Promise((resolve) => {
+                const start = Date.now();
+                const testUrls = [
+                    'https://cdn.bootcdn.net/favicon.ico',
+                    'https://cdn.jsdelivr.net/favicon.ico',
+                    'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/favicon.ico'
+                ];
+                const randomUrl = testUrls[Math.floor(Math.random() * testUrls.length)] + '?t=' + Date.now();
+                
+                fetch(randomUrl, { 
+                    method: 'HEAD',
+                    mode: 'no-cors',
+                    cache: 'no-cache'
+                }).then(() => {
+                    resolve(Date.now() - start);
+                }).catch(() => {
+                    resolve(400); // 失败时返回高延迟值
+                });
+                setTimeout(() => resolve(Date.now() - start), 3000);
+            });
+        }
+
+        // ========== 获取公网IP与归属地信息 ==========
+        async function getIpInfo() {
+            try {
+                // 先获取公网IP
+                const ipRes = await fetch('https://api.ipify.org?format=json');
+                const ipData = await ipRes.json();
+                const ip = ipData.ip;
+
+                // 再获取IP归属地
+                const geoRes = await fetch(`https://ipapi.co/${ip}/json/`);
+                const geoData = await geoRes.json();
+
+                return {
+                    ip: ip,
+                    city: geoData.city || '未知城市',
+                    region: geoData.region || '未知地区',
+                    country: geoData.country_name || '未知国家',
+                    org: geoData.org || '未知运营商'
+                };
+            } catch (e) {
+                console.error('获取IP信息失败', e);
+                return {
+                    ip: '获取失败',
+                    city: '未知',
+                    region: '未知',
+                    country: '未知',
+                    org: '未知'
+                };
+            }
+        }
+
+        // ========== 更新IP与VPN状态显示 ==========
+        async function updateIpAndVpnStatus() {
+            const ipInfo = await getIpInfo();
+            const nodeTextEl = document.getElementById('nodeText');
+            const vpnIconEl = document.getElementById('vpnIcon');
+
+            // 拼接IP信息文本
+            let nodeText = `IP: ${ipInfo.ip}\n${ipInfo.city} ${ipInfo.region}\n${ipInfo.org}`;
+            
+            // 简单判断VPN：如果运营商包含"VPN"或国家/地区非中国，则标记为VPN连接
+            const isVpn = ipInfo.org.toLowerCase().includes('vpn') || ipInfo.country !== 'China';
+            
+            if (isVpn) {
+                vpnIconEl.textContent = '🔒'; // VPN连接图标
+                nodeText += '\n✅ 端口验证成功@已连接';
+            } else {
+                vpnIconEl.textContent = '!'; // 直连图标
+                nodeText += '\n🔗 直连网络';
+            }
+
+            nodeTextEl.textContent = nodeText;
+        }
+
+        // ========== 更新状态与延迟显示 ==========
+        function updateStatusAndLatency(latency) {
+            const statusTextEl = document.getElementById('statusText');
+            const nodePingEl = document.getElementById('nodePing');
+            const realLatencyEl = document.getElementById('realLatency');
+            const detectLatencyEl = document.getElementById('detectLatency');
+            
+            if (detectLatencyEl) detectLatencyEl.textContent = `${latency}ms`;
+            if (nodePingEl) nodePingEl.textContent = `${latency}ms`;
+            if (realLatencyEl) realLatencyEl.textContent = `${latency}ms`;
+            
+            if (latency > MIN_LATENCY) {
+                if (statusTextEl) {
+                    statusTextEl.textContent = '活跃';
+                    statusTextEl.className = 'info-value active';
+                }
+                if (nodePingEl) nodePingEl.style.color = '#00c853';
+                if (realLatencyEl) realLatencyEl.style.color = '#00c853';
+            } else {
+                if (statusTextEl) {
+                    statusTextEl.textContent = '待准入';
+                    statusTextEl.className = 'info-value inactive';
+                }
+                if (nodePingEl) nodePingEl.style.color = '#f87171';
+                if (realLatencyEl) realLatencyEl.style.color = '#f87171';
+            }
+        }
+
+        // ========== 实时监测延迟 ==========
+        function startRealtimeLatencyCheck() {
+            if (realtimeInterval) clearInterval(realtimeInterval);
+            realtimeInterval = setInterval(async () => {
+                const latency = await testLatency();
+                updateStatusAndLatency(latency);
+            }, 3000); // 每3秒检测一次
+        }
+
+        // ========== 实时监测IP与VPN状态 ==========
+        function startRealtimeIpCheck() {
+            if (ipInfoInterval) clearInterval(ipInfoInterval);
+            // 立即更新一次
+            updateIpAndVpnStatus();
+            // 之后每10秒更新一次
+            ipInfoInterval = setInterval(updateIpAndVpnStatus, 10000);
+        }
+
+        // ========== 重置检测状态 ==========
+        function resetDetect() {
+            detectCount = 0;
+            document.getElementById('detectStep').textContent = '第1次检测中';
+            document.getElementById('detectLatency').textContent = '检测中...';
+        }
+
+        // ========== 提示框 ==========
+        function showAlert(message) {
+            const alertEl = document.createElement('div');
+            alertEl.style.cssText = `
+                position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+                background: #1e293b; color: white; padding: 20px 24px; border-radius: 12px;
+                box-shadow: 0 10px 25px rgba(0,0,0,0.3); z-index: 9999; max-width: 90%;
+                font-family: "Microsoft Yahei", sans-serif;
+            `;
+            alertEl.innerHTML = `
+                <p style="margin:0 0 16px; line-height:1.5">${message}</p>
+                <button onclick="this.parentElement.remove()" style="
+                    background: #2ecc71; color: white; border: none;
+                    padding: 8px 16px; border-radius: 6px; cursor: pointer;
+                ">确定</button>
+            `;
+            document.body.appendChild(alertEl);
+        }
+
+        // ========== 加载播放器 ==========
+        function loadMusicPlayer() {
+            const script = document.createElement('script');
+            script.type = 'text/javascript';
+            script.id = 'myhk';
+            script.src = 'https://myhkw.cn/player/js/player.js';
+            script.setAttribute('key', '1772965067107');
+            script.setAttribute('m', '1');
+            script.setAttribute('lr', 'l');
+            script.setAttribute('au', '0');
+            script.setAttribute('skin', 'player');
+            document.body.appendChild(script);
+        }
+
+        // ========== 两次检测准入逻辑 ==========
+        async function verifyAccess() {
+            detectCount++;
+            const detectStepEl = document.getElementById('detectStep');
+            if (detectCount === 1) detectStepEl.textContent = '第1次检测中';
+            if (detectCount === 2) detectStepEl.textContent = '第2次检测中';
+            
+            const latency = await testLatency();
+            updateStatusAndLatency(latency);
+
+            if (latency <= MIN_LATENCY) {
+                isVerified = false;
+                showAlert(`⚠️ 网络延迟过低\n当前延迟：${latency}ms\n要求：大于 ${MIN_LATENCY}ms\n请刷新页面重新检测`);
+                resetDetect();
+            } else {
+                if (detectCount === 1) {
+                    setTimeout(verifyAccess, 500);
+                } else if (detectCount === 2) {
+                    isVerified = true;
+                    const blockScreen = document.getElementById('blockScreen');
+                    const card = document.querySelector('.card');
+                    blockScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        blockScreen.style.display = 'none';
+                        card.style.display = 'block';
+                        setTimeout(() => {
+                            card.style.opacity = '1';
+                            loadMusicPlayer();
+                            startRealtimeLatencyCheck(); // 启动实时延迟监测
+                            startRealtimeIpCheck(); // 启动实时IP与VPN监测
+                        }, 50);
+                    }, 300);
+                    initPageFunc();
+                    resetDetect();
+                }
+            }
+        }
+
+        // ========== 页面功能初始化 ==========
+        function initPageFunc() {
+            // 粒子效果
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 800;
+            function createParticle() {
+                const p = document.createElement('div');
+                p.classList.add('particle');
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.animationDuration = (Math.random() * 10 + 8) + 's';
+                p.style.animationDelay = Math.random() * 5 + 's';
+                particlesContainer.appendChild(p);
+                setTimeout(() => {
+                    p.remove();
+                    createParticle();
+                }, parseFloat(p.style.animationDuration) * 1000);
+            }
+            for (let i = 0; i < particleCount; i++) createParticle();
+
+            // 连接成功提示
+            const connectBtn = document.getElementById('connectBtn');
+            const toast = document.getElementById('toast');
+            function showToast() {
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 2000);
+            }
+            connectBtn.addEventListener('click', showToast);
+
+            // 实时时间更新
+            function padZero(num) {
+                return num < 10 ? '0' + num : num;
+            }
+            function updateTime() {
+                const now = new Date();
+                const timeStr = `${now.getFullYear()}-${padZero(now.getMonth()+1)}-${padZero(now.getDate())} ${padZero(now.getHours())}:${padZero(now.getMinutes())}:${padZero(now.getSeconds())}`;
+                document.getElementById('connectTime').textContent = timeStr;
+            }
+            updateTime();
+            setInterval(updateTime, 1000);
+        }
+
+        // ========== 启动 ==========
+        window.onload = verifyAccess;
+    </script>
+</body>
+</html>
